@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FIRM
+  EMPLOYEE
+}
+
+model User {
+  id            String   @id @default(cuid())
+  mobileNumber  String   @unique
+  password      String
+  role          Role
+
+  firm          Firm?
+  employee      Employee?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Firm {
+  firm_id        String   @id @default(cuid())
+
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firmName       String
+  ownerName      String
+  employeeCount  Int
+
+  email          String?
+  address        String?
+
+  employees      Employee[]
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Employee {
+  id            String   @id @default(cuid())
+
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firmId        String
+  firm          Firm     @relation(fields: [firmId], references: [firm_id], onDelete: Cascade)
+
+  firstName     String
+  lastName      String?
+
+  email         String?
+  gender        String?
+
+  designation   String?
+
+  salary        Float?
+
+  joiningDate   DateTime?
+
+  address       String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
